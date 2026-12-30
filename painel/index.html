@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seu Controle Aqui</title>
+<meta name="theme-color" content="#08100d">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Controle">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<main class="login" id="login" hidden>
+  <div class="caixa">
+    <div class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></div>
+    <h1>Seu Controle Aqui</h1>
+
+    <form id="fTel">
+      <p>Digite o número do WhatsApp que você usa para anotar os gastos. O código de entrada chega por lá.</p>
+      <input class="campo" id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 99999-0000" required>
+      <button class="btn pri" type="submit">Receber código no WhatsApp</button>
+    </form>
+
+    <form id="fCod" hidden>
+      <p>Se esse número tem conta, o código de 6 dígitos acabou de chegar no seu WhatsApp.</p>
+      <input class="campo codigo" id="cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+      <button class="btn pri" type="submit">Entrar</button>
+      <button class="link" type="button" id="trocar">Usar outro número</button>
+      <p class="dica">Não chegou? Mande a palavra <b>painel</b> para o robô no WhatsApp e ele responde com o link de entrada.</p>
+    </form>
+
+    <p class="erro" id="erroLogin" role="alert" hidden></p>
+    <a class="btn pri" id="renovar" rel="noopener" hidden>Renovar assinatura</a>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header>
+      <div class="marca">
+        <span class="selo p" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span>
+        <div><b>Seu Controle Aqui</b><small id="ola"></small></div>
+      </div>
+      <button class="icone-btn" id="sair" type="button" aria-haspopup="dialog">Sair</button>
+    </header>
+    <dialog id="dSair" class="d-sair">
+      <b>Sair do painel</b>
+      <p>Perdeu o celular ou entrou num aparelho que não é seu? Saia de todos de uma vez.</p>
+      <button type="button" id="sairAqui">Sair só deste aparelho</button>
+      <button type="button" id="sairTodos" class="perigo">Sair de todos os aparelhos</button>
+      <button type="button" id="sairCancela" class="leve">Cancelar</button>
+    </dialog>
+
+    <div class="perfis" id="perfis" role="tablist" aria-label="Pessoal ou empresa">
+      <button type="button" data-p="">Tudo</button>
+      <button type="button" data-p="pessoal">Pessoal</button>
+      <button type="button" data-p="empresa">Empresa</button>
+    </div>
+
+    <nav class="mes" aria-label="Mês">
+      <button type="button" id="mesAntes" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <b id="mesNome"></b>
+      <button type="button" id="mesDepois" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </nav>
+
+    <section class="hero">
+      <div class="rot">Saldo do mês</div>
+      <div class="total num" id="saldo"></div>
+      <div class="comp" id="comp" hidden></div>
+      <div class="duo">
+        <div><small>Entrou</small><b class="num pos" id="entrou"></b></div>
+        <div><small>Saiu</small><b class="num neg" id="saiu"></b></div>
+      </div>
+    </section>
+
+    <section class="bloco pagar" id="blocoPagar">
+      <h2>A pagar <span class="num" id="pagarTotal"></span></h2>
+      <div id="pagar"></div>
+      <button class="mais" type="button" id="novaConta">+ Conta a pagar com lembrete</button>
+    </section>
+
+    <section class="bloco" id="blocoDias">
+      <h2>Gastos por dia <span class="num" id="media"></span></h2>
+      <div class="dias" id="dias"></div>
+      <div class="eixo"><span>1</span><span id="eixoMeio"></span><span id="eixoFim"></span></div>
+    </section>
+
+    <section class="bloco" id="blocoCats">
+      <h2>Para onde foi</h2>
+      <div id="cats"></div>
+    </section>
+
+    <section class="bloco">
+      <h2>Lançamentos <span class="num" id="qtd"></span></h2>
+      <div class="busca"><input id="busca" type="search" placeholder="Buscar" autocomplete="off"></div>
+      <div class="filtro" id="filtro"><span id="filtroNome"></span><button type="button" id="filtroTira">mostrar tudo</button></div>
+      <div id="lista"></div>
+    </section>
+
+    <section class="bloco zap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.700-5A8.500 8.500 0 1 1 21 11.500z"/><path d="M8.500 11.500h.01M12 11.500h.01M15.500 11.500h.01"/></svg>
+      <p>Mais rápido pelo WhatsApp: mande <code>35 mercado pix</code>, a foto do comprovante ou um áudio. Para a empresa, escreva <code>empresa</code> junto. Boleto a vencer: <code>lembrar 450 boleto dia 30</code> ou a foto dele.</p>
+    </section>
+
+    <button class="instalar" id="instalar" type="button" hidden>Instalar na tela do celular</button>
+  </div>
+
+  <button class="fab" id="novo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
+</div>
+
+<div class="veu" id="veu"></div>
+<form class="folha" id="folha" novalidate>
+  <div class="puxa"></div>
+  <h3 id="folhaTitulo">Novo lançamento</h3>
+  <div class="tipo">
+    <button type="button" data-tipo="gasto">Gasto</button>
+    <button type="button" data-tipo="entrada" class="ent">Entrada</button>
+    <button type="button" data-tipo="pagar" class="pag">A pagar</button>
+  </div>
+  <p class="nota" id="notaPagar" hidden>Eu te aviso no WhatsApp um dia antes e no dia do vencimento.</p>
+  <label for="fValor">Valor</label>
+  <input class="campo grande num" id="fValor" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+  <label for="fDesc">Descrição</label>
+  <input class="campo" id="fDesc" type="text" maxlength="140" placeholder="Ex.: mercado" autocomplete="off">
+  <label>De quem é</label>
+  <div class="tipo dois" id="fPerfil">
+    <button type="button" data-p="pessoal">Pessoal</button>
+    <button type="button" data-p="empresa">Empresa</button>
+  </div>
+  <div id="catBox"><label>Categoria</label>
+  <div class="chips" id="fCats"></div></div>
+  <div class="dupla">
+    <div><label for="fData" id="rotData">Data</label><input class="campo" id="fData" type="date"></div>
+    <div id="pagBox"><label for="fPag">Pagamento</label>
+      <select class="campo" id="fPag"><option value="">Não informar</option><option value="pix">Pix</option><option value="cartão">Cartão</option><option value="dinheiro">Dinheiro</option><option value="boleto">Boleto</option></select>
+    </div>
+  </div>
+  <div class="acoes">
+    <button class="btn del" type="button" id="fApagar" aria-label="Apagar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+    <button class="btn sec" type="button" id="fCancelar">Cancelar</button>
+    <button class="btn pri" type="submit" id="fSalvar">Salvar</button>
+  </div>
+</form>
+
+<div class="aviso" id="aviso" role="status"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
